@@ -198,11 +198,6 @@ KNOWN_MISSING_LINK_TARGETS = {
     '/state-of-the-nation/social_mobility_by_area/latest': 'Redirect (CloudFront Function)',
     '/state-of-the-nation/social_mobility_by_area/1.0': 'Redirect (CloudFront Function)',
     '/state-of-the-nation/social_mobility_by_area/2.0': 'Redirect (CloudFront Function)',
-
-    # These were already broken on the Flask site (they returned a 404 or 500)
-    '/state-of-the-nation/drivers_of_social_mobility/educational_opportunities_and_quality_of_schooling/further_education_and_training_opportunities/2.0/DR21-2.0-further-education-and-training-opportunities--full-dataset.csv': 'Already broken (file does not exist)',
-    '/state-of-the-nation/drivers_of_social_mobility/research_and_development_environment/university_research_students/1.0': 'Already broken (page does not exist)',
-    '/state-of-the-nation/social_mobility_by_area/by_local_authority/occupational_structure/4.0/IN11-4.0-level-of-development-at-age-5--full-dataset.csv': 'Already broken (file does not exist)',
 }
 
 
