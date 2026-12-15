@@ -19,6 +19,7 @@ Flask-Session==0.4.0
 Flask-SQLAlchemy==2.5.1
 Flask-UUID==0.2
 Flask-WTF==1.1.1
+Frozen-Flask==1.0.1
 Jinja2==3.1.2
 jsonpickle~=2.1.0
 Markdown==3.4.3
@@ -33,6 +34,7 @@ python-dateutil==2.8.2
 python-dotenv==0.19.2
 pytz==2021.3
 requests==2.31.0
+setuptools<81  # Provides pkg_resources, which markdown-customblocks needs (setuptools 81+ removed it, and Python 3.12+ doesn't install setuptools by default)
 SQLAlchemy==1.4.29
 SQLAlchemy-Utils==0.38.2
 urllib3==1.26.8
