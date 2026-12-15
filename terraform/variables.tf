@@ -52,13 +52,18 @@ variable "MAINTENANCE_MODE" {
   type = string
   default = "OFF"
 }
+// "sensitive = true" stops Terraform printing these values (or anything made from them, like the base64-encoded
+// Authorization header in the CloudFront Function code) in the plan output in the GitHub Actions logs.
+// GitHub Actions only hides the exact secret values, not encoded versions of them.
 variable "BASIC_AUTH_USERNAME" {
   type = string
   default = ""
+  sensitive = true
 }
 variable "BASIC_AUTH_PASSWORD" {
   type = string
   default = ""
+  sensitive = true
 }
 variable "GOV_UK_NOTIFY_API_KEY" {
   type = string

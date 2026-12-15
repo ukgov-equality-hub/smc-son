@@ -12,7 +12,7 @@ resource "aws_route53_record" "dns_alias_record" {
 
   alias {
     evaluate_target_health = false
-    name = aws_cloudfront_distribution.distribution_for_elastic_beanstalk_environment.domain_name
-    zone_id = aws_cloudfront_distribution.distribution_for_elastic_beanstalk_environment.hosted_zone_id
+    name = aws_cloudfront_distribution.distribution.domain_name
+    zone_id = aws_cloudfront_distribution.distribution.hosted_zone_id
   }
 }
