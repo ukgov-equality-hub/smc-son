@@ -1,18 +1,14 @@
 name: '(shared functionality) Terraform, Build, Deploy'
 
+# The site is deployed as a static site:
+#   - Terraform: creates/updates the S3 bucket and CloudFront distribution (see the terraform folder)
+#   - Build: runs freeze.py, which turns the Flask app into static HTML files (and checks for broken links)
+#   - Deploy: copies the static files to the S3 bucket and clears the CloudFront cache
+
 on:
   workflow_call:
     inputs:
       GITHUB_ACTIONS_ENVIRONMENT:
-        required: true
-        type: string
-      TERRAFORM_SERVICE_NAME:
-        required: true
-        type: string
-      TERRAFORM_SERVICE_NAME_HYPHENS:
-        required: true
-        type: string
-      TERRAFORM_ENVIRONMENT_NAME:
         required: true
         type: string
       TERRAFORM_STATE_BUCKET:
@@ -54,7 +50,8 @@ jobs:
     environment: ${{ inputs.GITHUB_ACTIONS_ENVIRONMENT }}
 
     outputs:
-      main_app_elastic_beanstalk_code_s3_bucket: ${{ steps.step_elastic_beanstalk_code_s3_bucket.outputs.test }}
+      static_website_s3_bucket: ${{ steps.find_resources.outputs.static_website_s3_bucket }}
+      cloudfront_distribution_id: ${{ steps.find_resources.outputs.cloudfront_distribution_id }}
 
     steps:
       - name: 'Checkout Code'
@@ -62,6 +59,18 @@ jobs:
 
       - name: 'Install Terraform'
         uses: hashicorp/setup-terraform@v3
+
+      # GitHub Actions hides the exact values of secrets in the logs, but not encoded versions of them.
+      # The CloudFront Function contains the base64-encoded basic auth header, so we hide that too.
+      # (Terraform should also hide it, because the variables are marked "sensitive" - this is belt and braces)
+      - name: 'Hide the base64-encoded basic auth header in the logs'
+        env:
+          BASIC_AUTH_USERNAME: ${{ secrets.BASIC_AUTH_USERNAME }}
+          BASIC_AUTH_PASSWORD: ${{ secrets.BASIC_AUTH_PASSWORD }}
+        run: |
+          if [ -n "$BASIC_AUTH_USERNAME" ] && [ -n "$BASIC_AUTH_PASSWORD" ]; then
+            echo "::add-mask::$(printf '%s:%s' "$BASIC_AUTH_USERNAME" "$BASIC_AUTH_PASSWORD" | base64 -w0)"
+          fi
 
       - name: 'Init Terraform'
         run: |
@@ -85,12 +94,16 @@ jobs:
         run: |
           aws s3 cp "s3://${{ inputs.TERRAFORM_STATE_BUCKET }}/${{ inputs.TERRAFORM_STATE_FILE }}" ./current_tf_state.json
 
-      - id: step_elastic_beanstalk_code_s3_bucket
-        name: 'Find the name of the Elastic Beanstalk application code versions S3 bucket'
+      - id: find_resources
+        name: 'Find the S3 bucket (for the static website files) and the CloudFront distribution'
         run: |
-          echo test=$(jq -r '.resources[] | select(.name == "main_app_elastic_beanstalk_code_s3_bucket").instances[].attributes.bucket' current_tf_state.json) >> main_app_elastic_beanstalk_code_s3_bucket.txt
-          cat main_app_elastic_beanstalk_code_s3_bucket.txt
-          cat main_app_elastic_beanstalk_code_s3_bucket.txt >> $GITHUB_OUTPUT
+          STATIC_WEBSITE_S3_BUCKET=$(jq -r '.resources[] | select(.type == "aws_s3_bucket" and .name == "static_website_s3_bucket").instances[].attributes.bucket' current_tf_state.json)
+          CLOUDFRONT_DISTRIBUTION_ID=$(jq -r '.resources[] | select(.type == "aws_cloudfront_distribution" and .name == "distribution").instances[].attributes.id' current_tf_state.json)
+          echo "S3 bucket: $STATIC_WEBSITE_S3_BUCKET"
+          echo "CloudFront distribution: $CLOUDFRONT_DISTRIBUTION_ID"
+          echo "static_website_s3_bucket=$STATIC_WEBSITE_S3_BUCKET" >> $GITHUB_OUTPUT
+          echo "cloudfront_distribution_id=$CLOUDFRONT_DISTRIBUTION_ID" >> $GITHUB_OUTPUT
+          rm current_tf_state.json
 
   build:
     name: 'Build'
@@ -113,15 +126,28 @@ jobs:
         run: |
           npm run build
 
-      - name: 'Zip up the code'
-        run: |
-          zip -rq build.zip .
+      - name: 'Install Python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'  # Same as the Elastic Beanstalk environment that this replaces
+          cache: 'pip'
 
-      - name: 'Save build zip as GitHub Actions artifact'
+      - name: 'Install Python dependencies'
+        run: |
+          pip install -r requirements.txt
+
+      - name: 'Build the static site (and check for broken links)'
+        env:
+          FLASK_ENV: production
+        run: |
+          python freeze.py
+
+      - name: 'Save static site as GitHub Actions artifact'
         uses: actions/upload-artifact@v4
         with:
-          name: build-zip
-          path: build.zip
+          name: static-site
+          path: build/static-site
+          if-no-files-found: error
 
   deploy:
     name: 'Deploy'
@@ -130,30 +156,21 @@ jobs:
     environment: ${{ inputs.GITHUB_ACTIONS_ENVIRONMENT }}
 
     env:
-      ZIP_FILE_NAME: "${{ inputs.TERRAFORM_SERVICE_NAME }}_run${{ github.run_id }}_attempt${{ github.run_attempt }}.zip"
-      EB_CODE_BUCKET: "${{needs.terraform.outputs.main_app_elastic_beanstalk_code_s3_bucket}}"
-      EB_APP_NAME: "${{ inputs.TERRAFORM_SERVICE_NAME }}__${{ inputs.TERRAFORM_ENVIRONMENT_NAME }}__Elastic_Beanstalk_Application"
-      EB_ENVIRONMENT_NAME: "${{ inputs.TERRAFORM_SERVICE_NAME_HYPHENS }}--${{ inputs.TERRAFORM_ENVIRONMENT_NAME }}--EB-Env"
-      EB_VERSION_LABEL: "v_run${{ github.run_id }}_attempt${{ github.run_attempt }}"
+      STATIC_WEBSITE_S3_BUCKET: ${{ needs.terraform.outputs.static_website_s3_bucket }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ needs.terraform.outputs.cloudfront_distribution_id }}
 
     steps:
-      - name: 'Download build zip from GitHub Actions artifacts'
+      - name: 'Download static site from GitHub Actions artifacts'
         uses: actions/download-artifact@v4
         with:
-          name: build-zip
+          name: static-site
+          path: static-site
 
-      - name: 'Copy the zip file to AWS S3'
+      - name: 'Copy the files to AWS S3'
         run: |
-          aws s3 cp ./build.zip "s3://${{ env.EB_CODE_BUCKET }}/${{ env.ZIP_FILE_NAME }}"
+          aws s3 sync ./static-site "s3://${{ env.STATIC_WEBSITE_S3_BUCKET }}" --delete --no-progress
 
-      - name: 'Create Elastic Beanstalk application version'
+      - name: 'Clear the CloudFront cache'
         run: |
-          aws elasticbeanstalk create-application-version --application-name "${{ env.EB_APP_NAME }}" --version-label "${{ env.EB_VERSION_LABEL }}" --source-bundle "S3Bucket=${{ env.EB_CODE_BUCKET }},S3Key=${{ env.ZIP_FILE_NAME }}"
-
-      - name: 'Deploy new version to Elastic Beanstalk instances'
-        run: |
-          aws elasticbeanstalk update-environment --application-name "${{ env.EB_APP_NAME }}" --environment-name "${{ env.EB_ENVIRONMENT_NAME }}" --version-label "${{ env.EB_VERSION_LABEL }}"
-
-      - name: 'Wait for the Elastic Beanstalk environment to finish updating (to prevent us trying to deploy two changes at once)'
-        run: |
-          aws elasticbeanstalk wait environment-updated --application-name "${{ env.EB_APP_NAME }}" --environment-name "${{ env.EB_ENVIRONMENT_NAME }}" --version-label "${{ env.EB_VERSION_LABEL }}"
+          INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id "${{ env.CLOUDFRONT_DISTRIBUTION_ID }}" --paths '/*' --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "${{ env.CLOUDFRONT_DISTRIBUTION_ID }}" --id "$INVALIDATION_ID"
