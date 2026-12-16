@@ -188,16 +188,6 @@ def write_404_page():
 # Broken link check
 # ---------------------------------------------------------------------------------------------------
 
-# Links that we know don't point at a file in the static site.
-# These are reported, but don't fail the build. Any OTHER missing link target fails the build.
-KNOWN_MISSING_LINK_TARGETS = {
-    # Redirects - handled by the CloudFront Function (terraform/cloudfront_function.js)
-    '/state-of-the-nation/social_mobility_by_area/latest': 'Redirect (CloudFront Function)',
-    '/state-of-the-nation/social_mobility_by_area/1.0': 'Redirect (CloudFront Function)',
-    '/state-of-the-nation/social_mobility_by_area/2.0': 'Redirect (CloudFront Function)',
-}
-
-
 def get_links(html: str):
     soup = BeautifulSoup(html, 'html.parser')
     for attribute in ('href', 'src'):
@@ -269,19 +259,11 @@ if __name__ == '__main__':
         print(f"Wrote {len(urls)} URLs (+ 404.html)")
 
     broken = find_broken_links()
-    known = {target: pages for target, pages in broken.items() if target in KNOWN_MISSING_LINK_TARGETS}
-    unexpected = {target: pages for target, pages in broken.items() if target not in KNOWN_MISSING_LINK_TARGETS}
-
-    if known:
-        print(f"\n{len(known)} known missing link target(s) (see KNOWN_MISSING_LINK_TARGETS):")
-        for target in sorted(known):
-            print(f"  {target}  (linked from {len(known[target])} page(s)) - {KNOWN_MISSING_LINK_TARGETS[target]}")
-
-    if unexpected:
-        print(f"\nERROR: {len(unexpected)} internal link target(s) are missing from the static site:")
-        for target in sorted(unexpected):
-            pages = sorted(unexpected[target])
+    if broken:
+        print(f"\nERROR: {len(broken)} internal link target(s) are missing from the static site:")
+        for target in sorted(broken):
+            pages = sorted(broken[target])
             print(f"  {target}  (linked from {len(pages)} page(s), e.g. {pages[0]})")
         sys.exit(1)
 
-    print("\nNo unexpected broken internal links found")
+    print("\nNo broken internal links found")
