@@ -162,7 +162,7 @@ jobs:
 
       - name: 'Copy the files to AWS S3'
         run: |
-          aws s3 sync ./static-site "s3://${{ env.STATIC_WEBSITE_S3_BUCKET }}" --delete --no-progress
+          aws s3 sync ./static-site "s3://${{ env.STATIC_WEBSITE_S3_BUCKET }}" --delete --only-show-errors
 
       - name: 'Clear the CloudFront cache'
         run: |
