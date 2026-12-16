@@ -85,7 +85,7 @@ freezer = StaticSiteFreezer(app, with_no_argument_rules=False, log_url_for=True)
 
 @freezer.register_generator
 def no_argument_pages():
-    # Deliberately NOT included: feedback.* (being replaced by a 3rd party service),
+    # Deliberately NOT included:
     # shared.health_check (only used by the Elastic Beanstalk load balancer), redirects.*
     for endpoint in [
         'shared.index',
@@ -191,9 +191,6 @@ def write_404_page():
 # Links that we know don't point at a file in the static site.
 # These are reported, but don't fail the build. Any OTHER missing link target fails the build.
 KNOWN_MISSING_LINK_TARGETS = {
-    # The feedback form isn't part of the static site - it's being replaced by a 3rd party service
-    '/feedback': 'Feedback form - to be replaced by a 3rd party service',
-
     # Redirects - handled by the CloudFront Function (terraform/cloudfront_function.js)
     '/state-of-the-nation/social_mobility_by_area/latest': 'Redirect (CloudFront Function)',
     '/state-of-the-nation/social_mobility_by_area/1.0': 'Redirect (CloudFront Function)',

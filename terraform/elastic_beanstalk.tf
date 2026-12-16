@@ -424,16 +424,4 @@ resource "aws_elastic_beanstalk_environment" "main_app_elastic_beanstalk_environ
     name      = "BASIC_AUTH_PASSWORD"
     value     = var.BASIC_AUTH_PASSWORD
   }
-
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "GOV_UK_NOTIFY_API_KEY"
-    value     = var.GOV_UK_NOTIFY_API_KEY
-  }
-
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "NOTIFY_OVERRIDE_EMAIL"
-    value     = var.NOTIFY_OVERRIDE_EMAIL
-  }
 }

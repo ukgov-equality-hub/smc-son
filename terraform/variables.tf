@@ -65,10 +65,3 @@ variable "BASIC_AUTH_PASSWORD" {
   default = ""
   sensitive = true
 }
-variable "GOV_UK_NOTIFY_API_KEY" {
-  type = string
-}
-variable "NOTIFY_OVERRIDE_EMAIL" {
-  type = string
-  default = ""
-}
