@@ -85,8 +85,7 @@ freezer = StaticSiteFreezer(app, with_no_argument_rules=False, log_url_for=True)
 
 @freezer.register_generator
 def no_argument_pages():
-    # Deliberately NOT included:
-    # shared.health_check (only used by the Elastic Beanstalk load balancer), redirects.*
+    # Deliberately NOT included: redirects.* (handled by the CloudFront Function)
     for endpoint in [
         'shared.index',
         'shared.privacy_policy',

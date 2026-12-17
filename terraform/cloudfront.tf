@@ -72,7 +72,7 @@ resource "aws_cloudfront_response_headers_policy" "security_headers_policy" {
 locals {
   distribution__s3_origin_id = "${var.service_name_hyphens}--${var.environment_hyphens}--S3-origin"
 
-  // Same rule as the Flask app: basic auth is on if both the username and password are set (and not "OFF")
+  // Basic auth is on if both the username and password are set (and not "OFF")
   basic_auth_enabled = (
     var.BASIC_AUTH_USERNAME != "" && var.BASIC_AUTH_USERNAME != "OFF" &&
     var.BASIC_AUTH_PASSWORD != "" && var.BASIC_AUTH_PASSWORD != "OFF"
