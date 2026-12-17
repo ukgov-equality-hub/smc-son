@@ -11,7 +11,7 @@ Ask an existing member of the team to add you to all of these.
 The code:
 * Write access to this GitHub repository  
   Normally granted by adding you to the
-  [GitHub repo](https://github.com/orgs/cabinetoffice/smc-son)
+  [GitHub repo](https://github.com/ukgov-equality-hub/smc-son)
 
 Services that the Equality Hub service depends on:
 * [AWS Console access](https://049823448487.signin.aws.amazon.com/console)  

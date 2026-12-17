@@ -24,7 +24,7 @@ Terraform files are stored in the `/terraform` folder.
 
 CI/CD is managed through GitHub Actions. Workflow files are located in the `/.github/workflows/` folder.
 
-* **_build-and-deploy-shared.yml** is used by both dev and production deployment, the file fires up the Terraform scripts to push the code tp AWS
+* **_build-and-deploy-shared.yml** is used by both the dev and production deployments: it runs Terraform, builds the static site and copies it to AWS (see [Deployments](Deployments.md))
 * **build-and-deploy-dev.yml** and **build-and-deploy-prod.yml** pushes code to either the dev or production AWS environments
 * **codeql-analysis.yml** scans the code for code quality
 * **trivy-scan.yml** employs Trivy to scan the code base for vulnerabilities, erroneous password

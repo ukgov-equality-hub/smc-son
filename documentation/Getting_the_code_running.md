@@ -6,9 +6,9 @@ Getting the code running
 # Getting the code running
 
 Get the code:
-* Clone [this repo](https://github.com/cabinetoffice/smc-son)  
+* Clone [this repo](https://github.com/ukgov-equality-hub/smc-son)  
   If you're cloning with SSH / GitKraken, you want this link:  
-  `git@github.com:cabinetoffice/smc-son.git`
+  `git@github.com:ukgov-equality-hub/smc-son.git`
 
 * Open the Folder in your IDE  
   Note: in Python, you don't need to open a "Solution" file (like you would in C#)
@@ -43,3 +43,12 @@ Just run the code:
 * Run `docker-compose up --build`  
 
 * The public-facing website should be visible at http://localhost:5000/
+
+Build the static site (this is what gets deployed):
+* Run `npm run build` (to build the CSS)
+
+* Run `python freeze.py`  
+  This builds the static site in `build/static-site` and checks it for broken links
+
+* Run `python freeze.py --serve` to view the static site at http://localhost:8000/  
+  (`python freeze.py --check-links-only` checks the links again without rebuilding the site)
