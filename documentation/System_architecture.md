@@ -27,5 +27,4 @@ CI/CD is managed through GitHub Actions. Workflow files are located in the `/.gi
 * **_build-and-deploy-shared.yml** is used by both dev and production deployment, the file fires up the Terraform scripts to push the code tp AWS
 * **build-and-deploy-dev.yml** and **build-and-deploy-prod.yml** pushes code to either the dev or production AWS environments
 * **codeql-analysis.yml** scans the code for code quality
-* **maintenance-mode.yml** allows dev or production site to be put into or out of maintenance mode
 * **trivy-scan.yml** employs Trivy to scan the code base for vulnerabilities, erroneous password

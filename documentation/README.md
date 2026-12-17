@@ -37,4 +37,3 @@ After changing *.scss pages, run `npm run build` to compile static css files.
 The site uses Google Analytics to track user behaviour, please ask your manager for access to the GA property.
 
 ## How-to:
-* [How to put the service into Maintenance Mode / "Service unavailable"](Maintenance_mode.md)

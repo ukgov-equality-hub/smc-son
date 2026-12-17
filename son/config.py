@@ -19,7 +19,6 @@ class Config:
     AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY")
     AWS_REGION = os.environ.get("AWS_REGION")
     AWS_BUCKET_NAME = os.environ.get("AWS_BUCKET_NAME")
-    MAINTENANCE_MODE = os.environ.get("MAINTENANCE_MODE")
 
 
 class DevConfig(Config):
