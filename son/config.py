@@ -15,10 +15,6 @@ class Config:
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID")
-    AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY")
-    AWS_REGION = os.environ.get("AWS_REGION")
-    AWS_BUCKET_NAME = os.environ.get("AWS_BUCKET_NAME")
 
 
 class DevConfig(Config):
@@ -33,4 +29,3 @@ class DevConfig(Config):
 
 class TestConfig(Config):
     TESTING = True
-    WTF_CSRF_ENABLED = False
