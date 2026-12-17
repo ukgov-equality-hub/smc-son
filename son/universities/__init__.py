@@ -59,7 +59,7 @@ def by_university(university_slug):
 
     markdown_text = markdown_text.replace('PATH_TO_CSV__WITHOUT_LOCATION_WEIGHTING', f"/universities/by-university/{university_slug}--without-location-weighting--chart-format.csv")
     markdown_text = markdown_text.replace('PATH_TO_CSV__WITH_LOCATION_WEIGHTING', f"/universities/by-university/{university_slug}--with-location-weighting--chart-format.csv")
-    markdown_text = markdown_text.replace('PATH_TO_CSV__TABLE_FORMAT', f"by-university/{university_slug}--table-format.csv")
+    markdown_text = markdown_text.replace('PATH_TO_CSV__TABLE_FORMAT', f"/universities/by-university/{university_slug}--table-format.csv")
 
     markdown_file_parent_directory = os.path.dirname(file_path_content)
 

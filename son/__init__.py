@@ -3,7 +3,6 @@ import os
 from datetime import timedelta
 from flask import Flask, g, session
 from flask_uuid import FlaskUUID
-from son import feedback
 from son.utils import filters
 from son.config import Config, DevConfig, TestConfig
 from son.utils.http_basic_authentication import HttpBasicAuthentication
@@ -85,10 +84,6 @@ def create_app(test_config=None):
     # Universities
     from son.universities import universities
     app.register_blueprint(universities)
-
-    # Feedback
-    from son.feedback import feedback
-    app.register_blueprint(feedback)
 
     # Shared
     from son.shared import shared
