@@ -8,11 +8,9 @@ System architecture
 The website is hosted on AWS, there is a [dev](https://dev.social-mobility.data.gov.uk/) and [prod](https://social-mobility.data.gov.uk/) environment. The current features are used:
 
 * Route 53 to manage the domain name
-* Elastic beanstalk
-* EC2
-* Load balancers
-* Virtual private cloud
-* S3
+* S3 to store the website (a static site, built by `freeze.py`)
+* CloudFront to serve the website (a CloudFront Function handles HTTP Basic Authentication, redirects and page URLs)
+* Certificate Manager for the HTTPS certificate
 
 This is managed via Terraform
 

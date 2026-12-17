@@ -23,7 +23,7 @@ provider "aws" {
   }
 }
 
-provider "aws" { // This us-east-1 provider is needed for CloudFront (which we might use in future)
+provider "aws" { // This us-east-1 provider is needed for CloudFront (and its HTTPS certificate)
   region = "us-east-1"
   alias = "us-east-1"
 

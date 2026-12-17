@@ -25,10 +25,6 @@ on:
         required: true
       TERRAFORM_AWS_SECRET_ACCESS_KEY:
         required: true
-      SECRET_KEY:
-        required: true
-      MAINTENANCE_MODE:
-        required: true
       BASIC_AUTH_USERNAME:
         required: true
       BASIC_AUTH_PASSWORD:
@@ -77,8 +73,6 @@ jobs:
         run: |
           terraform apply \
           -var-file "${{ inputs.TERRAFORM_TFVARS_FILE }}" \
-          -var "SECRET_KEY=${{ secrets.SECRET_KEY }}" \
-          -var "MAINTENANCE_MODE=${{ secrets.MAINTENANCE_MODE }}" \
           -var "BASIC_AUTH_USERNAME=${{ secrets.BASIC_AUTH_USERNAME }}" \
           -var "BASIC_AUTH_PASSWORD=${{ secrets.BASIC_AUTH_PASSWORD }}" \
           -auto-approve
@@ -123,7 +117,7 @@ jobs:
       - name: 'Install Python'
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13'  # Same as the Elastic Beanstalk environment that this replaces
+          python-version: '3.13'
           cache: 'pip'
 
       - name: 'Install Python dependencies'
