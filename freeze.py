@@ -11,13 +11,15 @@ How it works:
     folders / CSV files that the Flask routes read from. This catches pages that are only
     linked to from JavaScript (e.g. area search, university search), which a crawler would miss.
   - Pages are written as <path>/index.html (e.g. /state-of-the-nation/x -> state-of-the-nation/x/index.html).
-    CloudFront will need a small function to rewrite /foo -> /foo/index.html.
-  - Redirects are NOT frozen. They will need to be handled by the CloudFront function.
-  - Finally, we check every internal link / script / image in the output and report any
-    that don't point at a file that exists.
+    The CloudFront Function (terraform/cloudfront_function.js) maps /foo -> /foo/index.html.
+  - Redirects are NOT frozen. They are handled by the CloudFront Function.
+  - Finally, we check every internal link / script / image in the output, and fail if any
+    don't point at a file that exists.
 
 Usage:
-  python freeze.py
+  python freeze.py                     Build the static site (in build/static-site) and check the links
+  python freeze.py --check-links-only  Check the links in the last build, without rebuilding
+  python freeze.py --serve             Serve the last build at http://localhost:8000 (like CloudFront would)
 """
 import csv
 import glob
@@ -85,8 +87,7 @@ freezer = StaticSiteFreezer(app, with_no_argument_rules=False, log_url_for=True)
 
 @freezer.register_generator
 def no_argument_pages():
-    # Deliberately NOT included:
-    # shared.health_check (only used by the Elastic Beanstalk load balancer), redirects.*
+    # Deliberately NOT included: redirects.* (handled by the CloudFront Function)
     for endpoint in [
         'shared.index',
         'shared.privacy_policy',

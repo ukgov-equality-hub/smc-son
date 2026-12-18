@@ -1,17 +1,6 @@
 
 // The site is a static site (built by freeze.py) stored in an S3 bucket (see s3_bucket.tf) and served by CloudFront
 
-// These resources were renamed when we moved from Elastic Beanstalk to a static site.
-// The "moved" blocks tell Terraform to update the existing resources in place (rather than deleting and re-creating them)
-moved {
-  from = aws_cloudfront_cache_policy.cloudfront_cache_policy_for_elastic_beanstalk
-  to   = aws_cloudfront_cache_policy.cloudfront_cache_policy
-}
-moved {
-  from = aws_cloudfront_distribution.distribution_for_elastic_beanstalk_environment
-  to   = aws_cloudfront_distribution.distribution
-}
-
 resource "aws_cloudfront_cache_policy" "cloudfront_cache_policy" {
   name = "${var.service_name_hyphens}--${var.environment_hyphens}-Cache-Policy"
   min_ttl = 0
@@ -83,7 +72,7 @@ resource "aws_cloudfront_response_headers_policy" "security_headers_policy" {
 locals {
   distribution__s3_origin_id = "${var.service_name_hyphens}--${var.environment_hyphens}--S3-origin"
 
-  // Same rule as the Flask app: basic auth is on if both the username and password are set (and not "OFF")
+  // Basic auth is on if both the username and password are set (and not "OFF")
   basic_auth_enabled = (
     var.BASIC_AUTH_USERNAME != "" && var.BASIC_AUTH_USERNAME != "OFF" &&
     var.BASIC_AUTH_PASSWORD != "" && var.BASIC_AUTH_PASSWORD != "OFF"

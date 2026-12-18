@@ -1,1 +1,0 @@
-web: gunicorn --bind :8000 --workers 3 'son:create_app()'

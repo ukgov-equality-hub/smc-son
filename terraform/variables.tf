@@ -43,15 +43,8 @@ variable "aws_region" {
   default = "eu-west-2"
 }
 
-// Elastic Beanstalk environment variables - used by the application code
-// These variables are set in GitHub Actions environment-specific secrets - e.g.
-variable "SECRET_KEY" {
-  type = string
-}
-variable "MAINTENANCE_MODE" {
-  type = string
-  default = "OFF"
-}
+// HTTP Basic Authentication (see cloudfront_function.js)
+// These variables are set in GitHub Actions environment-specific secrets
 // "sensitive = true" stops Terraform printing these values (or anything made from them, like the base64-encoded
 // Authorization header in the CloudFront Function code) in the plan output in the GitHub Actions logs.
 // GitHub Actions only hides the exact secret values, not encoded versions of them.

@@ -5,8 +5,6 @@ from flask import Flask, g, session
 from flask_uuid import FlaskUUID
 from son.utils import filters
 from son.config import Config, DevConfig, TestConfig
-from son.utils.http_basic_authentication import HttpBasicAuthentication
-from son.utils.maintenance_mode import Maintenance
 from son.utils.custom_error_handlers import CustomErrorHandlers
 
 flask_uuid = FlaskUUID()
@@ -28,16 +26,6 @@ def create_app(test_config=None):
 
     if os.environ['FLASK_ENV'] != 'development':
         CustomErrorHandlers(app)
-
-    # Show "Service unavailable" page if the config setting it set
-    if app.config['MAINTENANCE_MODE'] == 'ON':
-        Maintenance(app)
-        return app
-
-    # Require HTTP Basic Authentication if both the username and password are set
-    if (app.config['BASIC_AUTH_USERNAME'] and app.config['BASIC_AUTH_USERNAME'] != 'OFF') and \
-       (app.config['BASIC_AUTH_PASSWORD'] and app.config['BASIC_AUTH_PASSWORD'] != 'OFF'):
-        HttpBasicAuthentication(app)
 
     # Load build info from JSON file
     f = open('build-info.json')

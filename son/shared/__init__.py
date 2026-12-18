@@ -11,11 +11,6 @@ def index():
     )
 
 
-@shared.route('/health-check', methods=['GET'])
-def health_check():
-    return 'Health OK'
-
-
 @shared.route('/privacy-policy', methods=['GET'])
 def privacy_policy():
     return render_template(

@@ -27,7 +27,9 @@ Ask a member of the team for the password.
 
 ## How to enable / disable HTTP Basic Authentication on an environment
 
-* Log into the [GitHub secrets page](https://github.com/cabinetoffice/smc-son/settings/secrets/actions)
+HTTP Basic Authentication is done by the CloudFront Function (see `terraform/cloudfront_function.js`).
+
+* Log into the [GitHub secrets page](https://github.com/ukgov-equality-hub/smc-son/settings/secrets/actions)
 * To disable HTTP Basic Authentication, edit the `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD` secrets to `OFF` for the desired environment
 * To enable HTTP Basic Authentication, edit the `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD` secrets to a username and password of your choice for the desired environment
-* Redeploy the site - navigate to [GitHub Actions](https://github.com/cabinetoffice/smc-son/actions), click on the desired deployment to run `Terraform, Build, Deploy (env)`, then run a deployment job
+* Redeploy the site - navigate to [GitHub Actions](https://github.com/ukgov-equality-hub/smc-son/actions), click on the desired deployment to run `Terraform, Build, Deploy (env)`, then run a deployment job

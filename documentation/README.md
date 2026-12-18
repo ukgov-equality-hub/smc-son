@@ -23,7 +23,8 @@ Website setup:
 
 ## Required software
 
-The system has been build to run on Python 3.x, it currently runs Python 3.8 in a Docker virtual machine. Node is used to build the site.
+The site is a Flask app (Python 3.13), which we run locally in Docker. Node is used to build the CSS.
+When we deploy, `freeze.py` turns the Flask app into a static site, which is hosted on AWS S3 and CloudFront (see [System architecture](System_architecture.md)).
 Python packages can be found in *requirements.txt* and Node packages in *package.json*.
 
 To run the site, install Docker and run:  
@@ -37,4 +38,3 @@ After changing *.scss pages, run `npm run build` to compile static css files.
 The site uses Google Analytics to track user behaviour, please ask your manager for access to the GA property.
 
 ## How-to:
-* [How to put the service into Maintenance Mode / "Service unavailable"](Maintenance_mode.md)
