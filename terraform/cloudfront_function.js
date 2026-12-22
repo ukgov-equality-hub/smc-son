@@ -90,6 +90,11 @@ function getRedirectTarget(uri) {
     var SON = '/state-of-the-nation';
     var AREA = SON + '/social_mobility_by_area';
 
+    // The feedback form has moved to GOV.UK Forms (this redirect is not in son/redirects/__init__.py)
+    if (uri === '/feedback' || uri === '/feedback-received') {
+        return 'https://submit.forms.service.gov.uk/form/268306/give-feedback-on-the-social-mobility-data-explorer';
+    }
+
     if (uri === '/drivers_of_social_mobility/research_and_development_environment/university_research_students') {
         return SON + '/drivers_of_social_mobility/research_and_development_environment/postgraduate_education/latest';
     }
