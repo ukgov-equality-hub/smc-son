@@ -134,6 +134,17 @@
 
     {{ mobilemenu(menu, indicator or domain) }}
 
+    <div class="govuk-phase-banner son-phase-banner-header">
+        <p class="govuk-phase-banner__content">
+            <span class="govuk-phase-banner__text">
+                This is a new website - your
+                <a href="https://submit.forms.service.gov.uk/form/268306/give-feedback-on-the-social-mobility-data-explorer" class="govuk-link">
+                    feedback</a>
+                will help us to improve it.
+            </span>
+        </p>
+    </div>
+
     <div class="dashboard-container govuk-width-container{% if area %} area-page{% endif %}">
         {% if area %}
             <h2 class="govuk-heading-l mobile">
@@ -173,6 +184,17 @@
             {% endwith %}
 
             {% block content %}{% endblock %}
+
+            <div class="govuk-phase-banner son-phase-banner-footer">
+                <p class="govuk-phase-banner__content">
+                    <span class="govuk-phase-banner__text">
+                        This is a new website - your
+                        <a href="https://submit.forms.service.gov.uk/form/268306/give-feedback-on-the-social-mobility-data-explorer" class="govuk-link">
+                            feedback</a>
+                        will help us to improve it.
+                    </span>
+                </p>
+            </div>
         </main>
     </div>
 
